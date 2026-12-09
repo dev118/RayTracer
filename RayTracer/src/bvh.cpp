@@ -1,6 +1,4 @@
 #include "vec3.h"
-//#include <algorithm>
-//#include <cmath>
 
 struct AABB {
 	vec3 min{ std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity() };
