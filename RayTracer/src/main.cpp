@@ -18,7 +18,8 @@
 #include "vec3.h"
 #include "bvh.cpp"
 
-
+#include <sstream>
+#include <iomanip>
 
 int WIDTH = 1280;
 int HEIGHT = 720;
