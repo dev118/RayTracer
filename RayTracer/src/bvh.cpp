@@ -30,17 +30,44 @@ vec3 AABB::center() const {
 
 inline bool BVHNode::isLeaf() const { return primCount > 0; }
 
-inline bool BVHNode::rayIntersect(vec3 rayOrigin, vec3 invDir) const {
-	vec3 t0 = (bounds.min - rayOrigin) * invDir;
-	vec3 t1 = (bounds.max - rayOrigin) * invDir;
+inline bool BVHNode::rayIntersect(vec3 rayOrigin, vec3 rayDir) const
+{
+	float tEnter = -std::numeric_limits<float>::infinity();
+	float tExit = std::numeric_limits<float>::infinity();
 
-	vec3 tmin = min(t0, t1);
-	vec3 tmax = max(t0, t1);
+	for (int axis = 0; axis < 3; ++axis)
+	{
+		float origin = rayOrigin[axis];
+		float direction = rayDir[axis];
 
-	float tEnter = std::max(std::max(tmin.x(), tmin.y()), tmin.z());
-	float tExit = std::max(std::max(tmax.x(), tmax.y()), tmax.z());
+		float boxMin = bounds.min[axis];
+		float boxMax = bounds.max[axis];
 
-	return tExit >= std::max(tEnter, 0.0f);
+		// Ray is parallel to this axis.
+		if (std::abs(direction) < 1e-8f)
+		{
+			// Parallel and outside the slab: no intersection.
+			if (origin < boxMin || origin > boxMax)
+				return false;
+
+			// Parallel and inside: this axis doesn't restrict t.
+			continue;
+		}
+
+		float t0 = (boxMin - origin) / direction;
+		float t1 = (boxMax - origin) / direction;
+
+		if (t0 > t1)
+			std::swap(t0, t1);
+
+		tEnter = std::max(tEnter, t0);
+		tExit = std::min(tExit, t1);
+
+		if (tEnter > tExit)
+			return false;
+	}
+
+	return tExit >= 0.0f;
 }
 
 
@@ -48,9 +75,9 @@ BVH::BVH(std::vector<Sphere>& spheres) : nodes(2 * spheres.size() - 1) {
 	sortRecursive(spheres, 0, spheres.size(), 0);
 }
 
-const Sphere* BVH::searchIntersect(vec3 rayOrigin, vec3 invDir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
+const Sphere* BVH::searchIntersect(vec3 rayOrigin, vec3 Dir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
 	while (currentNode >= 0 && currentNode < nodes.size()) {
-		if (nodes[currentNode].rayIntersect(rayOrigin, invDir)) {
+		if (nodes[currentNode].rayIntersect(rayOrigin, Dir)) {
 			boundingBoxHits++;
 			if (nodes[currentNode].isLeaf()) {
 				const Sphere* sphere = &spheres[nodes[currentNode].firstPrimIndex];

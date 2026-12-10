@@ -147,8 +147,6 @@ color ray_color(const std::vector<Sphere>& spheres,  BVH & bvh, ray& r) {
 		//const Sphere* sphere = nullptr;
 
 		int currentNode = 0;
-		vec3 invDir = 1 / r.dir;
-
 
 		const Sphere* sphere = nullptr;
 
@@ -156,7 +154,7 @@ color ray_color(const std::vector<Sphere>& spheres,  BVH & bvh, ray& r) {
 			bool sphereFound = false;
 			int boundingBoxHits = 0;
 			while (!sphereFound) {
-				sphere = bvh.searchIntersect(r.orig, invDir, spheres, currentNode, boundingBoxHits);
+				sphere = bvh.searchIntersect(r.orig, r.dir, spheres, currentNode, boundingBoxHits);
 				if (sphere) {
 					double hitDistance = hit_sphere(*sphere, r);
 					if ((hitDistance > 0.0) && (closestHit > hitDistance)) {
@@ -260,7 +258,7 @@ int main() {
 	std::uniform_real_distribution<float> udistrib(0.0f, 1.0f);
 	std::uniform_real_distribution<float> distrib(-1.0f, 0.0f);
 
-	std::vector<Sphere> spheres(20);
+	std::vector<Sphere> spheres(200);
 
 	
 
@@ -318,7 +316,24 @@ int main() {
     // Render
 	double previousFrameTime = glfwGetTime();
 
+	double fpsTimer = glfwGetTime();
+	int frameCount = 0;
+	int fps = 0;
+
 	while (!glfwWindowShouldClose(window)) {
+		frameCount++;
+
+		double currentTime = glfwGetTime();
+
+		if (currentTime - fpsTimer >= 1.0)
+		{
+			fps = frameCount;
+			frameCount = 0;
+			fpsTimer = currentTime;
+
+			std::string title = "Ray Tracer | FPS: " + std::to_string(fps);
+			glfwSetWindowTitle(window, title.c_str());
+		}
 		
 		glfwGetWindowSize(window, &WIDTH, &HEIGHT);
 
