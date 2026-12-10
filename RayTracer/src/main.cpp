@@ -16,7 +16,7 @@
 #include "color.h"
 #include "ray.h"
 #include "vec3.h"
-#include "bvh.cpp"
+#include "bvh.h"
 
 #include <sstream>
 #include <iomanip>

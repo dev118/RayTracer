@@ -1,5 +1,7 @@
 #include "bvh.h"
 
+#include <algorithm>
+
 AABB::AABB(vec3 MIN, vec3 MAX) : min(MIN), max(MAX) {}
 
 void AABB::grow(const AABB& box) {
@@ -24,13 +26,7 @@ vec3 AABB::center() const {
 }
 
 
-vec3 Sphere::position() const { return vec3(x, y, z); }
 
-AABB Sphere::getAABB() const {
-	vec3 min = { x - radius, y - radius, z - radius };
-	vec3 max = { x + radius, y + radius, z + radius };
-	return { min, max };
-}
 
 inline bool BVHNode::isLeaf() const { return primCount > 0; }
 
