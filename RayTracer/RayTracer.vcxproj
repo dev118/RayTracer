@@ -144,6 +144,7 @@
     <ClCompile Include="src\color.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\sphere.cpp" />
+    <ClCompile Include="src\window.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\bvh.h" />
@@ -152,6 +153,7 @@
     <ClInclude Include="src\ray.h" />
     <ClInclude Include="src\sphere.h" />
     <ClInclude Include="src\vec3.h" />
+    <ClInclude Include="src\window.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

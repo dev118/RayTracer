@@ -13,6 +13,7 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
+#include "window.h"
 #include "color.h"
 #include "ray.h"
 #include "vec3.h"
@@ -209,28 +210,14 @@ color ray_color(const std::vector<Sphere>& spheres,  BVH & bvh, ray& r) {
 
 
 int main() {
-
-	if (!glfwInit()) {
-		std::cout << "GLFW failed to initialize!\n";
-		return -1;
-	}
+	Window window(WIDTH, HEIGHT, "Ray Tracer");
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	//glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "Ray Tracer", nullptr, nullptr);
-
-	if (!window) {
-		std::cerr << "Failed to create GLFW window\n";
-		glfwTerminate();
-		return -1;
-	}
-
-	glfwMakeContextCurrent(window);
-
-	glfwSetKeyCallback(window, key_callback);
+	glfwSetKeyCallback(window.GetNativeWindow(), key_callback);
 
 	if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress)) {
 		std::cerr << "Failed to initialize GLAD\n";
@@ -310,8 +297,8 @@ int main() {
 
 
 	//glfwSetKeyCallback(window, key_callback);
-	glfwSetMouseButtonCallback(window, MouseButtonCallback);
-	glfwSetCursorPosCallback(window, CursorPositionCallback);
+	glfwSetMouseButtonCallback(window.GetNativeWindow(), MouseButtonCallback);
+	glfwSetCursorPosCallback(window.GetNativeWindow(), CursorPositionCallback);
 
     // Render
 	double previousFrameTime = glfwGetTime();
@@ -320,7 +307,7 @@ int main() {
 	int frameCount = 0;
 	int fps = 0;
 
-	while (!glfwWindowShouldClose(window)) {
+	while (window.ShouldClose()) {
 		frameCount++;
 
 		double currentTime = glfwGetTime();
@@ -332,10 +319,10 @@ int main() {
 			fpsTimer = currentTime;
 
 			std::string title = "Ray Tracer | FPS: " + std::to_string(fps);
-			glfwSetWindowTitle(window, title.c_str());
+			window.SetTitle(title);
 		}
 		
-		glfwGetWindowSize(window, &WIDTH, &HEIGHT);
+		glfwGetWindowSize(window.GetNativeWindow(), &WIDTH, &HEIGHT);
 
 		
 
@@ -385,23 +372,23 @@ int main() {
 		vec3 cameraUp = cross(cameraRight, cameraForward);
 
 		// A = left, D = right.
-		if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_A) == GLFW_PRESS)
 			camera_center -= cameraMoveSpeed * deltaTime * cameraRight;
 
-		if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_D) == GLFW_PRESS)
 			camera_center += cameraMoveSpeed * deltaTime * cameraRight;
 
 		// Optional: W = forward, S = backward.
-		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_W) == GLFW_PRESS)
 			camera_center += cameraMoveSpeed * deltaTime * cameraForward;
 
-		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_S) == GLFW_PRESS)
 			camera_center -= cameraMoveSpeed * deltaTime * cameraForward;
 
-		if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_E) == GLFW_PRESS)
 			camera_center += cameraMoveSpeed * deltaTime * cameraUp;
 
-		if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_Q) == GLFW_PRESS)
 			camera_center -= cameraMoveSpeed * deltaTime * cameraUp;
 
 		auto focal_length = 6.0f;
@@ -466,12 +453,9 @@ int main() {
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 
 		// Swap the window buffers to present your image to the screen
-		glfwSwapBuffers(window);
+		window.SwapBuffers();
 		
 
 	}
-
-	glfwDestroyWindow(window);
-	glfwTerminate();
 	return 0;
 };
