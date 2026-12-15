@@ -22,6 +22,8 @@
 #include "Renderer/Frame.h"
 #include "Renderer/Renderer.h"
 
+#include "RayTracer/RayTracer.h"
+
 #include <sstream>
 #include <iomanip>
 
@@ -88,94 +90,6 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		std::cout << "Bvh Enabled :" << bvhEnabled << std::endl;
 	}
 }
-
-double hit_sphere(Sphere sphere, const ray& r) {
-	vec3 oc = sphere.position() - r.origin();
-	auto a = r.direction().lengthSquared();
-	auto h = dot(r.direction(), oc);
-	auto c = oc.lengthSquared() - sphere.radius * sphere.radius;
-	auto discriminant = h * h - a * c;
-
-	if (discriminant < 0) {
-		return -1.0;
-	}
-	else {
-		return (h - std::sqrt(discriminant)) / a;
-	}
-}
-
-constexpr int rayBounce = 1;
-
-//for (int i = 0; i < rayBounce; ++i) {}
-
-
-color ray_color(const std::vector<Sphere>& spheres,  BVH & bvh, ray& r) {
-	color finalColor{ 1,1,1 };
-	for (int i = 0; i < rayBounce + 1; i++) {
-		float closestHit = std::numeric_limits<float>::max();
-		//const Sphere* sphere = nullptr;
-
-		int currentNode = 0;
-
-		const Sphere* sphere = nullptr;
-
-		if (bvhEnabled) {
-			bool sphereFound = false;
-			int boundingBoxHits = 0;
-			while (!sphereFound) {
-				sphere = bvh.searchIntersect(r.orig, r.dir, spheres, currentNode, boundingBoxHits);
-				if (sphere) {
-					double hitDistance = hit_sphere(*sphere, r);
-					if ((hitDistance > 0.0) && (closestHit > hitDistance)) {
-						closestHit = hitDistance;
-						sphereFound = true;
-						break;
-					}
-					else {
-						sphere = nullptr;
-						continue;
-					}
-				}
-				break;
-			}
-		}
-		else {
-			for (const Sphere& selectedSphere : spheres) {
-				double hitDistance = hit_sphere(selectedSphere, r);
-				if ((hitDistance > 0.0) && (closestHit > hitDistance)) {
-					closestHit = hitDistance;
-					sphere = &selectedSphere;
-				}
-			}
-		}
-
-		if (sphere) {
-			vec3 N = unit_vector(r.at(closestHit) - sphere->position());
-			//double shade = std::max(dot(N, r.dir), double(0));
-			//double shade = dot(N, r.dir);
-			r.orig = r.at(closestHit);
-			r.dir = r.dir - (dot(r.dir, N) * N * 2);
-			color Color = sphere->Color;
-			//color Color = { 1,1,1 };
-			double shade = std::max(dot(N, unit_vector(vec3(1, 1, 1))), double(0));
-			if (sphere->Emission > 1) {
-				finalColor = finalColor * sphere->Emission * Color;
-				break;
-			}
-			finalColor = finalColor*Color;
-			continue;
-		}
-
-		vec3 unit_direction = unit_vector(r.direction());
-		auto a = 0.5 * (unit_direction.y() + 1.0);
-		finalColor = finalColor*((1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0));
-		//finalColor = 1 * (color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0));
-		/*finalColor *= 0.2;*/
-		break;
-	}
-	return finalColor.clip(0,1);
-}
-
 
 int main() {
 	Window window(WIDTH, HEIGHT, "Ray Tracer");
@@ -247,7 +161,7 @@ int main() {
 	}
 	std::cout << "\n\n";
 	
-
+	RayTracer rayTracer(spheres, bvh);
 
 
 	//glfwSetKeyCallback(window, key_callback);
@@ -362,7 +276,7 @@ int main() {
 				auto ray_direction = pixel_center - camera.GetPosition();
 				ray r(camera.GetPosition(), ray_direction);
 
-				color pixel_color = ray_color(spheres, bvh, r);
+				color pixel_color = rayTracer.Trace(r, bvhEnabled);
 
 				frame.set_pixel(x, y, pixel_color[0]*255, pixel_color[1]*255, pixel_color[2]*255); 
 
