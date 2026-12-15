@@ -19,6 +19,8 @@
 #include "vec3.h"
 #include "bvh.h"
 #include "Renderer/Camera.h"
+#include "Renderer/Frame.h"
+#include "Renderer/Renderer.h"
 
 #include <sstream>
 #include <iomanip>
@@ -86,30 +88,6 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		std::cout << "Bvh Enabled :" << bvhEnabled << std::endl;
 	}
 }
-
-//std::vector<uint32_t> pixel_buffer(WIDTH* HEIGHT, 0x000000FF);
-//std::vector<uint32_t> pixelBuffer(WIDTH* HEIGHT);
-
-	//pixelBuffer.reserve(WIDTH * HEIGHT);
-struct Frame {
-
-	std::vector<uint32_t> pixelBuffer;
-
-	Frame(size_t size) : pixelBuffer(size) {}
-
-	void set_pixel(int x, int y, uint8_t r, uint8_t g, uint8_t b) {
-		if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT) {
-			int index = y * WIDTH + x;
-			// Pack into 32-bit RGBA integer
-			pixelBuffer[index] = uint32_t(r) | uint32_t(g << 8) | uint32_t(b << 16) | uint32_t(255 << 24);
-		}
-	}
-
-	void clear_screen(uint8_t r, uint8_t g, uint8_t b) {
-		uint32_t color = uint32_t(r) | uint32_t(g << 8) | uint32_t(b << 16) | uint32_t(255 << 24); // RGBA pack
-		std::fill(pixelBuffer.begin(), pixelBuffer.end(), color);
-	}
-};
 
 double hit_sphere(Sphere sphere, const ray& r) {
 	vec3 oc = sphere.position() - r.origin();
@@ -214,21 +192,7 @@ int main() {
 		return -1;
 	}
 
-	GLuint textureID;
-	glGenTextures(1, &textureID);
-	glBindTexture(GL_TEXTURE_2D, textureID);
-
-	// Set texture filtering to NEAREST so individual pixels look perfectly sharp
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-	// Create a Framebuffer Object to easily blit (copy) our texture onto the screen frame
-	GLuint fboID;
-	glGenFramebuffers(1, &fboID);
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, fboID);
-	glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textureID, 0);
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-
+	Renderer renderer(WIDTH, HEIGHT);
 
 	std::random_device rd;
 	std::mt19937 gen(rd());
@@ -319,7 +283,7 @@ int main() {
 		//glfwGetWindowSize(window, &width, &height);
 		glfwPollEvents();
 
-		Frame frame(WIDTH * HEIGHT);
+		Frame frame(WIDTH, HEIGHT);
 
 		frame.clear_screen(0, 0, 0);
 
@@ -407,15 +371,7 @@ int main() {
 		});
 
 
-		glBindTexture(GL_TEXTURE_2D, textureID);
-
-		// Upload the raw data inside std::vector straight to GPU texture memory
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, WIDTH, HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame.pixelBuffer.data());
-
-		// Blit (copy) the texture directly into the window's main backbuffer
-		glBindFramebuffer(GL_READ_FRAMEBUFFER, fboID);
-		glBlitFramebuffer(0, 0, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+		renderer.Render(frame);
 
 		// Swap the window buffers to present your image to the screen
 		window.SwapBuffers();

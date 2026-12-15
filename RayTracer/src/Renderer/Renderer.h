@@ -1,6 +1,8 @@
+
 #pragma once
 
-#include <cstdint>
+#include <glad/gl.h>
+#include "Frame.h"
 
 class Renderer
 {
@@ -11,12 +13,9 @@ public:
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
-    void Render(const uint32_t* pixelBuffer);
+    void Render(const Frame& frame);
 
 private:
-    unsigned int m_Texture = 0;
-    unsigned int m_VAO = 0;
-
-    int m_Width;
-    int m_Height;
+    GLuint m_TextureID = 0;
+    GLuint m_FBO = 0;
 };
