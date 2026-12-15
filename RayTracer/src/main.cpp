@@ -13,11 +13,12 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
-#include "window.h"
+#include "Core/Window.h"
 #include "color.h"
 #include "ray.h"
 #include "vec3.h"
 #include "bvh.h"
+#include "Renderer/Camera.h"
 
 #include <sstream>
 #include <iomanip>
@@ -26,10 +27,7 @@ int WIDTH = 1280;
 int HEIGHT = 720;
 
 // Camera state
-point3 camera_center(0, 0, 5);
-
-double cameraYaw = 0.0;
-double cameraPitch = 0.0;
+Camera camera;
 
 double mouseSensitivity = 0.005;
 double cameraMoveSpeed = 3.0;
@@ -77,15 +75,7 @@ void CursorPositionCallback(
 	lastMouseX = xpos;
 	lastMouseY = ypos;
 
-	cameraYaw += dx * mouseSensitivity;
-	cameraPitch -= dy * mouseSensitivity;
-
-	// Avoid flipping the camera upside down.
-	cameraPitch = std::clamp(
-		cameraPitch,
-		-1.57079632679 + 0.01,
-		1.57079632679 - 0.01
-	);
+	camera.Rotate(dx * mouseSensitivity, -dy * mouseSensitivity);
 }
 
 bool bvhEnabled = false;
@@ -307,7 +297,7 @@ int main() {
 	int frameCount = 0;
 	int fps = 0;
 
-	while (window.ShouldClose()) {
+	while (!window.ShouldClose()) {
 		frameCount++;
 
 		double currentTime = glfwGetTime();
@@ -345,51 +335,26 @@ int main() {
 		double deltaTime = currentFrameTime - previousFrameTime;
 		previousFrameTime = currentFrameTime;
 
-		
-		
-		// camera
-
-		auto cosYaw = std::cos(cameraYaw);
-		auto sinYaw = std::sin(cameraYaw);
-		auto cosPitch = std::cos(cameraPitch);
-		auto sinPitch = std::sin(cameraPitch);
-
-		// Direction the camera looks.
-		vec3 cameraForward(
-			sinYaw * cosPitch,
-			sinPitch,
-			-cosYaw * cosPitch
-		);
-
-		// Camera's horizontal direction.
-		vec3 cameraRight(
-			cosYaw,
-			0.0,
-			sinYaw
-		);
-
-		// Camera's vertical direction.
-		vec3 cameraUp = cross(cameraRight, cameraForward);
 
 		// A = left, D = right.
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_A) == GLFW_PRESS)
-			camera_center -= cameraMoveSpeed * deltaTime * cameraRight;
+			camera.MoveRight(-cameraMoveSpeed * deltaTime);
 
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_D) == GLFW_PRESS)
-			camera_center += cameraMoveSpeed * deltaTime * cameraRight;
+			camera.MoveRight(cameraMoveSpeed * deltaTime);
 
 		// Optional: W = forward, S = backward.
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_W) == GLFW_PRESS)
-			camera_center += cameraMoveSpeed * deltaTime * cameraForward;
+			camera.MoveForward(cameraMoveSpeed * deltaTime);
 
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_S) == GLFW_PRESS)
-			camera_center -= cameraMoveSpeed * deltaTime * cameraForward;
+			camera.MoveForward(-cameraMoveSpeed * deltaTime);
 
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_E) == GLFW_PRESS)
-			camera_center += cameraMoveSpeed * deltaTime * cameraUp;
+			camera.MoveUp(cameraMoveSpeed * deltaTime);
 
 		if (glfwGetKey(window.GetNativeWindow(), GLFW_KEY_Q) == GLFW_PRESS)
-			camera_center -= cameraMoveSpeed * deltaTime * cameraUp;
+			camera.MoveUp(-cameraMoveSpeed * deltaTime);
 
 		auto focal_length = 6.0f;
 		auto viewport_height = 3.0;
@@ -397,8 +362,8 @@ int main() {
 
 		// Calculate the vectors across the horizontal and down the vertical viewport edges.
 
-		auto viewport_u = viewport_width * cameraRight;
-		auto viewport_v = viewport_height * cameraUp;
+		auto viewport_u = viewport_width * camera.GetRight();
+		auto viewport_v = viewport_height * camera.GetUp();
 
 
 		// Calculate the horizontal and vertical delta vectors from pixel to pixel.
@@ -406,8 +371,8 @@ int main() {
 		auto pixel_delta_v = viewport_v / image_height;
 
 		// Calculate the location of the upper left pixel.
-		auto viewport_lower_left = camera_center +
-			focal_length * cameraForward - viewport_u / 2 - viewport_v / 2;
+		auto viewport_lower_left = camera.GetPosition() +
+			focal_length * camera.GetForward() - viewport_u / 2 - viewport_v / 2;
 
 		auto pixel00_loc = viewport_lower_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
@@ -430,8 +395,8 @@ int main() {
 		std::for_each(std::execution::par, rows.begin(), rows.end(), [&](const int& y) {
 			std::for_each(std::execution::par, coloums.begin(), coloums.end(), [&](const int& x) {
 				auto pixel_center = pixel00_loc + (x * pixel_delta_u) + (y * pixel_delta_v);
-				auto ray_direction = pixel_center - camera_center;
-				ray r(camera_center, ray_direction);
+				auto ray_direction = pixel_center - camera.GetPosition();
+				ray r(camera.GetPosition(), ray_direction);
 
 				color pixel_color = ray_color(spheres, bvh, r);
 
