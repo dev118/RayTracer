@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <vector>
@@ -8,16 +7,20 @@
 #include "../bvh.h"
 #include "../color.h"
 
+#include "../Renderer/Camera.h"
+#include "../Renderer/Frame.h"
+
 class RayTracer
 {
 public:
     RayTracer(const std::vector<Sphere>& spheres, BVH& bvh);
+    color Trace(ray& r);
 
-    color Trace(ray& r, const bool& useBVH);
+    void Render(Frame& frame, const Camera& camera);
 
 private:
     const std::vector<Sphere>& m_Spheres;
     BVH& m_BVH;
 
-    inline double HitSphere(const Sphere& sphere, const ray& r);
+    double HitSphere(const Sphere& sphere, const ray& r);
 };

@@ -10,6 +10,8 @@ struct Sphere {
 	color Color;
 	float Emission;
 
+	//Sphere();
+
 	vec3 position() const;
 
 	AABB getAABB() const;

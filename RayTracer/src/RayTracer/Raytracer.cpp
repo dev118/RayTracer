@@ -1,9 +1,11 @@
 #include "RayTracer.h"
 
+#include <execution>
 
-RayTracer::RayTracer(const std::vector<Sphere>& spheres, BVH& bvh) : m_Spheres(spheres), m_BVH(bvh){}
 
-color RayTracer::Trace(ray& r, const bool& useBVH) {
+RayTracer::RayTracer(const std::vector<Sphere>& spheres, BVH& bvh) : m_Spheres(spheres), m_BVH(bvh) {}
+
+color RayTracer::Trace(ray& r) {
 	color finalColor{ 1,1,1 };
 	constexpr int rayBounce = 1;
 	for (int i = 0; i < rayBounce + 1; i++) {
@@ -14,34 +16,23 @@ color RayTracer::Trace(ray& r, const bool& useBVH) {
 
 		const Sphere* sphere = nullptr;
 
-		if (useBVH) {
-			bool sphereFound = false;
-			int boundingBoxHits = 0;
-			while (!sphereFound) {
-				sphere = m_BVH.searchIntersect(r.orig, r.dir, m_Spheres, currentNode, boundingBoxHits);
-				if (sphere) {
-					double hitDistance = HitSphere(*sphere, r);
-					if ((hitDistance > 0.0) && (closestHit > hitDistance)) {
-						closestHit = hitDistance;
-						sphereFound = true;
-						break;
-					}
-					else {
-						sphere = nullptr;
-						continue;
-					}
-				}
-				break;
-			}
-		}
-		else {
-			for (const Sphere& selectedSphere : m_Spheres) {
-				double hitDistance = HitSphere(selectedSphere, r);
+		bool sphereFound = false;
+		int boundingBoxHits = 0;
+		while (!sphereFound) {
+			sphere = m_BVH.searchIntersect(r.orig, r.dir, m_Spheres, currentNode, boundingBoxHits);
+			if (sphere) {
+				double hitDistance = HitSphere(*sphere, r);
 				if ((hitDistance > 0.0) && (closestHit > hitDistance)) {
 					closestHit = hitDistance;
-					sphere = &selectedSphere;
+					sphereFound = true;
+					break;
+				}
+				else {
+					sphere = nullptr;
+					continue;
 				}
 			}
+			break;
 		}
 
 		if (sphere) {
@@ -71,7 +62,54 @@ color RayTracer::Trace(ray& r, const bool& useBVH) {
 	return finalColor.clip(0, 1);
 }
 
-inline double RayTracer::HitSphere(const Sphere& sphere, const ray& r){
+void RayTracer::Render(Frame& frame, const Camera& camera) {
+	//auto aspect_ratio = 16.0 / 9.0;
+	int& imageWidth = frame.width;
+
+	// Calculate the image height, and ensure that it's at least 1.
+	int& imageHeight = frame.height;/*int(image_width / aspect_ratio);*/
+	imageHeight = (imageHeight < 1) ? 1 : imageHeight;
+
+	auto focalLength = 6.0f;
+	auto viewportHeight = 3.0;
+	auto viewportWidth = viewportHeight * (double(imageWidth) / imageHeight);
+
+	// Calculate the vectors across the horizontal and down the vertical viewport edges.
+
+	auto viewportU = viewportWidth * camera.GetRight();
+	auto viewportV = viewportHeight * camera.GetUp();
+
+
+	// Calculate the horizontal and vertical delta vectors from pixel to pixel.
+	auto pixelDeltaU = viewportU / imageWidth;
+	auto pixelDeltaV = viewportV / imageHeight;
+
+	// Calculate the location of the upper left pixel.
+	auto viewportLowerLeft = camera.GetPosition() +
+		focalLength * camera.GetForward() - viewportU / 2 - viewportV / 2;
+
+	auto pixel00Loc = viewportLowerLeft + 0.5 * (pixelDeltaU + pixelDeltaV);
+
+	std::vector<int> rows(imageHeight);
+	std::vector<int> columns(imageWidth);
+
+	std::iota(rows.begin(), rows.end(), 0);	
+	std::iota(columns.begin(), columns.end(), 0);
+
+	std::for_each(std::execution::par, rows.begin(), rows.end(), [&](const int& y) {
+		std::for_each(std::execution::par, columns.begin(), columns.end(), [&](const int& x) {
+			auto pixel_center = pixel00Loc + (x * pixelDeltaU) + (y * pixelDeltaV);
+			auto ray_direction = pixel_center - camera.GetPosition();
+			ray r(camera.GetPosition(), ray_direction);
+
+			color pixel_color = Trace(r);
+
+			frame.set_pixel(x, y, pixel_color[0] * 255, pixel_color[1] * 255, pixel_color[2] * 255);
+		});
+	});
+}
+
+double RayTracer::HitSphere(const Sphere& sphere, const ray& r) {
 	vec3 oc = sphere.position() - r.origin();
 	auto a = r.direction().lengthSquared();
 	auto h = dot(r.direction(), oc);
