@@ -1,31 +1,20 @@
 /*/ SUBSYSTEM:WINDOWS / ENTRY : mainCRTStartup*/
 
-
-#include <iostream>
-#include <vector>
-#include <array>
-#include <cstdint>
-#include <cmath>
-#include <random>
-#include <algorithm>
 #include <execution>
 
 #include <glad/gl.h>
-#include <GLFW/glfw3.h>
 
 #include "Core/Window.h"
-#include "color.h"
-#include "ray.h"
-#include "vec3.h"
-#include "bvh.h"
+
 #include "Renderer/Camera.h"
 #include "Renderer/Frame.h"
 #include "Renderer/Renderer.h"
 
 #include "RayTracer/RayTracer.h"
+#include "RayTracer/Scene.h"
 
-#include <sstream>
 #include <iomanip>
+#include <sstream>
 
 int WIDTH = 1280;
 int HEIGHT = 720;
@@ -108,38 +97,9 @@ int main() {
 
 	Renderer renderer(WIDTH, HEIGHT);
 
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_real_distribution<float> udistrib(0.0f, 1.0f);
-	std::uniform_real_distribution<float> distrib(-1.0f, 0.0f);
-
-	std::vector<Sphere> spheres(200);
-
+	Scene scene(200);
 	
-
-	float mult = 2;
-	for (Sphere& sphere : spheres) {
-		sphere.x = udistrib(gen)*10;
-		sphere.y = udistrib(gen)*10;
-		sphere.z = udistrib(gen)*10-5;
-		sphere.radius = udistrib(gen)/2;
-		sphere.Color = { udistrib(gen), udistrib(gen), udistrib(gen)};
-		sphere.Emission = udistrib(gen);
-	}
-
-	spheres[0].x = -1;
-	spheres[0].y = 0;
-	spheres[0].z = -1.0f;
-	spheres[0].radius = 0.5f;
-	spheres[0].Color = {1,.5,0};
-	spheres[0].Emission *= mult;
-
-	spheres[1].x = 1;
-	spheres[1].y = 0;
-	spheres[1].z = -1.0f;
-	spheres[1].radius = 0.5f;
-	spheres[1].Color = {.5,0,1};
-	spheres[1].Emission *= mult;
+	const std::vector<Sphere>& spheres = scene.GetSpheres();
 
 	std::cout << "Printing before sorting spheres :\n";
 	for (int i = 0; i < spheres.size(); i++) {
@@ -147,7 +107,7 @@ int main() {
 	}
 	std::cout << "\n\n";
 
-	BVH bvh(spheres);
+	BVH& bvh = scene.GetBVH();
 
 	std::cout << "Printing after sorting spheres :\n";
 	for (int i = 0; i < spheres.size(); i++) {

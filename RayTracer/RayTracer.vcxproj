@@ -112,6 +112,7 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)\vendor\GLFW\include;$(SolutionDir)\vendor\GLAD\include;$(SolutionDir)\vendor\GLAD\src</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <ShowIncludes>false</ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -130,6 +131,7 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)\vendor\GLFW\include;$(SolutionDir)\vendor\GLAD\include;$(SolutionDir)\vendor\GLAD\src</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <ShowIncludes>false</ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -144,6 +146,7 @@
     <ClCompile Include="src\color.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\RayTracer\Raytracer.cpp" />
+    <ClCompile Include="src\RayTracer\Scene.cpp" />
     <ClCompile Include="src\Renderer\Camera.cpp" />
     <ClCompile Include="src\Renderer\Frame.cpp" />
     <ClCompile Include="src\Renderer\Renderer.cpp" />
@@ -156,6 +159,7 @@
     <ClInclude Include="src\hittable.h" />
     <ClInclude Include="src\ray.h" />
     <ClInclude Include="src\RayTracer\RayTracer.h" />
+    <ClInclude Include="src\RayTracer\Scene.h" />
     <ClInclude Include="src\Renderer\Camera.h" />
     <ClInclude Include="src\Renderer\Frame.h" />
     <ClInclude Include="src\Renderer\Renderer.h" />
