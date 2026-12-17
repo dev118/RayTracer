@@ -1,4 +1,3 @@
-
 #include "Renderer.h"
 
 Renderer::Renderer(int width, int height)
