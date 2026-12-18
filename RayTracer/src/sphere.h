@@ -12,7 +12,7 @@ struct Sphere {
 
 	//Sphere();
 
-	vec3 position() const;
+	glm::vec3 position() const;
 
 	AABB getAABB() const;
 };

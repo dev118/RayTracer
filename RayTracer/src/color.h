@@ -1,11 +1,11 @@
 #ifndef COLOR_h
 #define COLOR_h
 
-#include "vec3.h"
+#include "glm/glm.hpp"
 
 #include <iostream>
 
-using color = vec3;
+using color = glm::vec3;
 
 void write_color(std::ostream& out, const color& pixel_color);
 

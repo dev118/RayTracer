@@ -6,15 +6,15 @@ Camera::Camera() : m_Position(0, 0, 5) {
 
 void Camera::UpdateVectors() {
 
-	m_Forward = unit_vector(vec3(
+	m_Forward = glm::normalize(glm::vec3(
 		std::sin(m_Yaw) * std::cos(m_Pitch),
 		std::sin(m_Pitch),
 		-std::cos(m_Yaw) * std::cos(m_Pitch)
 	));
 
-	m_Right = unit_vector(cross(m_Forward, vec3(0, 1, 0)));
+	m_Right = glm::normalize(cross(m_Forward, glm::vec3(0, 1, 0)));
 
-	m_Up = unit_vector(cross(m_Right, m_Forward));
+	m_Up = glm::normalize(cross(m_Right, m_Forward));
 }
 
 void Camera::MoveForward(float amount) {
@@ -42,18 +42,18 @@ void Camera::Rotate(float yaw, float pitch) {
 	UpdateVectors();
 }
 
-vec3 Camera::GetPosition() const {
+glm::vec3 Camera::GetPosition() const {
 	return m_Position;
 }
 
-vec3 Camera::GetForward() const {
+glm::vec3 Camera::GetForward() const {
 	return m_Forward;
 }
 
-vec3 Camera::GetRight() const {
+glm::vec3 Camera::GetRight() const {
 	return m_Right;
 }
 
-vec3 Camera::GetUp() const {
+glm::vec3 Camera::GetUp() const {
 	return m_Up;
 }

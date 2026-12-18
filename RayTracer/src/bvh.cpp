@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-AABB::AABB(vec3 MIN, vec3 MAX) : min(MIN), max(MAX) {}
+AABB::AABB(glm::vec3 MIN, glm::vec3 MAX) : min(MIN), max(MAX) {}
 
 void AABB::grow(const AABB& box) {
 	min[0] = std::min(min[0], box.min[0]);
@@ -21,8 +21,8 @@ int AABB::longestAxis() const {
 	return (dy > dz) ? 1 : 2;
 }
 
-vec3 AABB::center() const {
-	return (min + max) / 2;
+glm::vec3 AABB::center() const {
+	return (min + max) / 2.0f;
 }
 
 
@@ -30,7 +30,7 @@ vec3 AABB::center() const {
 
 inline bool BVHNode::isLeaf() const { return primCount > 0; }
 
-inline bool BVHNode::rayIntersect(vec3 rayOrigin, vec3 rayDir) const
+inline bool BVHNode::rayIntersect(glm::vec3 rayOrigin, glm::vec3 rayDir) const
 {
 	float tEnter = -std::numeric_limits<float>::infinity();
 	float tExit = std::numeric_limits<float>::infinity();
@@ -75,7 +75,7 @@ BVH::BVH(std::vector<Sphere>& spheres) : nodes(2 * spheres.size() - 1) {
 	sortRecursive(spheres, 0, spheres.size(), 0);
 }
 
-const Sphere* BVH::searchIntersect(vec3 rayOrigin, vec3 Dir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
+const Sphere* BVH::searchIntersect(glm::vec3 rayOrigin, glm::vec3 Dir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
 	while (currentNode >= 0 && currentNode < nodes.size()) {
 		if (nodes[currentNode].rayIntersect(rayOrigin, Dir)) {
 			boundingBoxHits++;

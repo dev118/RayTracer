@@ -36,14 +36,14 @@ color RayTracer::Trace(ray& r) {
 		}
 
 		if (sphere) {
-			vec3 N = unit_vector(r.at(closestHit) - sphere->position());
+			glm::vec3 N = glm::normalize(r.at(closestHit) - sphere->position());
 			//double shade = std::max(dot(N, r.dir), double(0));
 			//double shade = dot(N, r.dir);
 			r.orig = r.at(closestHit);
-			r.dir = r.dir - (dot(r.dir, N) * N * 2);
+			r.dir = r.dir - (dot(r.dir, N) * N * 2.0f);
 			color Color = sphere->Color;
 			//color Color = { 1,1,1 };
-			double shade = std::max(dot(N, unit_vector(vec3(1, 1, 1))), double(0));
+			double shade = std::max(dot(N, glm::normalize(glm::vec3(1, 1, 1))), 0.0f);
 			if (sphere->Emission > 1) {
 				finalColor = finalColor * sphere->Emission * Color;
 				break;
@@ -52,14 +52,14 @@ color RayTracer::Trace(ray& r) {
 			continue;
 		}
 
-		vec3 unit_direction = unit_vector(r.direction());
-		auto a = 0.5 * (unit_direction.y() + 1.0);
-		finalColor = finalColor * ((1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0));
+		glm::vec3 unit_direction = glm::normalize(r.direction());
+		float a = 0.5 * (unit_direction.y + 1.0);
+		finalColor = finalColor * ((1.0f - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0));
 		//finalColor = 1 * (color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0));
 		/*finalColor *= 0.2;*/
 		break;
 	}
-	return finalColor.clip(0, 1);
+	return glm::clamp(finalColor, 0.0f, 1.0f);
 }
 
 void RayTracer::Render(Frame& frame, const Camera& camera) {
@@ -70,25 +70,25 @@ void RayTracer::Render(Frame& frame, const Camera& camera) {
 	int& imageHeight = frame.height;/*int(image_width / aspect_ratio);*/
 	imageHeight = (imageHeight < 1) ? 1 : imageHeight;
 
-	auto focalLength = 6.0f;
-	auto viewportHeight = 3.0;
-	auto viewportWidth = viewportHeight * (double(imageWidth) / imageHeight);
+	float focalLength = 6.0f;
+	float viewportHeight = 3.0;
+	float viewportWidth = viewportHeight * (double(imageWidth) / imageHeight);
 
 	// Calculate the vectors across the horizontal and down the vertical viewport edges.
 
-	auto viewportU = viewportWidth * camera.GetRight();
-	auto viewportV = viewportHeight * camera.GetUp();
+	glm::vec3 viewportU = viewportWidth * camera.GetRight();
+	glm::vec3 viewportV = viewportHeight * camera.GetUp();
 
 
 	// Calculate the horizontal and vertical delta vectors from pixel to pixel.
-	auto pixelDeltaU = viewportU / imageWidth;
-	auto pixelDeltaV = viewportV / imageHeight;
+	glm::vec3 pixelDeltaU = viewportU / float(imageWidth);
+	glm::vec3 pixelDeltaV = viewportV / float(imageHeight);
 
 	// Calculate the location of the upper left pixel.
-	auto viewportLowerLeft = camera.GetPosition() +
-		focalLength * camera.GetForward() - viewportU / 2 - viewportV / 2;
+	glm::vec3 viewportLowerLeft = camera.GetPosition() +
+		focalLength * camera.GetForward() - viewportU / 2.0f - viewportV / 2.0f;
 
-	auto pixel00Loc = viewportLowerLeft + 0.5 * (pixelDeltaU + pixelDeltaV);
+	glm::vec3 pixel00Loc = viewportLowerLeft + 0.5f * (pixelDeltaU + pixelDeltaV);
 
 	std::vector<int> rows(imageHeight);
 	std::vector<int> columns(imageWidth);
@@ -98,7 +98,7 @@ void RayTracer::Render(Frame& frame, const Camera& camera) {
 
 	std::for_each(std::execution::par, rows.begin(), rows.end(), [&](const int& y) {
 		std::for_each(std::execution::par, columns.begin(), columns.end(), [&](const int& x) {
-			auto pixel_center = pixel00Loc + (x * pixelDeltaU) + (y * pixelDeltaV);
+			glm::vec3 pixel_center = pixel00Loc + (float(x) * pixelDeltaU) + (float(y) * pixelDeltaV);
 			auto ray_direction = pixel_center - camera.GetPosition();
 			ray r(camera.GetPosition(), ray_direction);
 
@@ -110,11 +110,11 @@ void RayTracer::Render(Frame& frame, const Camera& camera) {
 }
 
 double RayTracer::HitSphere(const Sphere& sphere, const ray& r) {
-	vec3 oc = sphere.position() - r.origin();
-	auto a = r.direction().lengthSquared();
-	auto h = dot(r.direction(), oc);
-	auto c = oc.lengthSquared() - sphere.radius * sphere.radius;
-	auto discriminant = h * h - a * c;
+	glm::vec3 oc = sphere.position() - r.origin();
+	float a = glm::dot(r.direction(), r.direction());
+	float h = dot(r.direction(), oc);
+	float c = glm::dot(oc, oc) - sphere.radius * sphere.radius;
+	float discriminant = h * h - a * c;
 
 	if (discriminant < 0) {
 		return -1.0;

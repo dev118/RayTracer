@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../vec3.h"
+#include "glm/glm.hpp"
 
 class Camera
 {
@@ -13,20 +13,20 @@ public:
 
     void Rotate(float yaw, float pitch);
 
-    vec3 GetPosition() const;
-    vec3 GetForward() const;
-    vec3 GetRight() const;
-    vec3 GetUp() const;
+    glm::vec3 GetPosition() const;
+    glm::vec3 GetForward() const;
+    glm::vec3 GetRight() const;
+    glm::vec3 GetUp() const;
 
 private:
-    vec3 m_Position;
+    glm::vec3 m_Position;
 
     float m_Yaw = 0.0f;
     float m_Pitch = 0.0f;
 
-    vec3 m_Forward;
-    vec3 m_Right;
-    vec3 m_Up;
+    glm::vec3 m_Forward;
+    glm::vec3 m_Right;
+    glm::vec3 m_Up;
 
     void UpdateVectors();
 };
