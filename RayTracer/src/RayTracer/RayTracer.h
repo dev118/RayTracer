@@ -2,10 +2,10 @@
 
 #include <vector>
 
-#include "../ray.h"
-#include "../sphere.h"
-#include "../bvh.h"
-#include "../color.h"
+#include "ray.h"
+#include "sphere.h"
+#include "bvh.h"
+#include "color.h"
 
 #include "../Renderer/Camera.h"
 #include "../Renderer/Frame.h"

@@ -3,8 +3,8 @@
 #include <vector>
 #include <cstddef>
 
-#include "../sphere.h"
-#include "../bvh.h"
+#include "sphere.h"
+#include "bvh.h"
 
 class Scene {
 public:

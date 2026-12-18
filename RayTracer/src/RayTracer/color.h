@@ -1,7 +1,7 @@
 #ifndef COLOR_h
 #define COLOR_h
 
-#include "glm/glm.hpp"
+#include <glm/glm.hpp>
 
 #include <iostream>
 
