@@ -12,19 +12,25 @@ BVH& Scene::GetBVH(){
 	return m_BVH;
 }
 
+const BVH& Scene::GetBVH() const
+{
+    return m_BVH;
+}
+
 std::vector<Sphere> Scene::CreateSpheres(std::size_t count){
     std::random_device rd;
     std::mt19937 gen(rd());
 
     std::uniform_real_distribution<float> udistrib(0.0f, 1.0f);
+    std::uniform_real_distribution<float> distrib(-1.0f, 1.0f);
 
     std::vector<Sphere> spheres(count);
 
     for (Sphere& sphere : spheres)
     {
-        sphere.x = udistrib(gen) * 10;
-        sphere.y = udistrib(gen) * 10;
-        sphere.z = udistrib(gen) * 10 - 5;
+        sphere.x = distrib(gen) * 10;
+        sphere.y = distrib(gen) * 10;
+        sphere.z = distrib(gen) * 10 - 5;
 
         sphere.radius = udistrib(gen) / 2;
 

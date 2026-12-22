@@ -12,6 +12,7 @@ public:
 
 	const std::vector<Sphere>& GetSpheres() const;
 	BVH& GetBVH();
+	const BVH& GetBVH() const;
 
 private:
 	std::vector<Sphere> m_Spheres;

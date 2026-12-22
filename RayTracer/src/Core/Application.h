@@ -11,6 +11,8 @@
 #include "../RayTracer/Scene.h"
 #include "../RayTracer/RayTracer.h"
 
+#include "../GPU/ComputeRenderer.h"
+
 class Application
 {
 public:
@@ -37,4 +39,5 @@ private:
 
     // Created after OpenGL initialization
     std::unique_ptr<Renderer> m_Renderer;
+    std::unique_ptr<ComputeRenderer> m_ComputeRenderer;
 };
