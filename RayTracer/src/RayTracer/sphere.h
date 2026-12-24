@@ -1,18 +1,21 @@
 #pragma once
 
-#include "color.h"
+#include <glm/glm.hpp>
 
 struct AABB;
 
-struct Sphere {
-	float x, y, z;
-	float radius;
-	color Color;
-	float Emission;
+struct alignas(16) Sphere
+{
+    // xyz = center, w = radius
+    glm::vec4 centerRadius;
 
-	//Sphere();
+    // rgb = color, w = emission
+    glm::vec4 colorEmission;
 
-	glm::vec3 position() const;
+    glm::vec3 position() const;
 
-	AABB getAABB() const;
+    AABB getAABB() const;
 };
+
+static_assert(sizeof(Sphere) == 32);
+static_assert(alignof(Sphere) == 16);

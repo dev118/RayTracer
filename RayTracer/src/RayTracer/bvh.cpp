@@ -28,92 +28,49 @@ glm::vec3 AABB::center() const {
 
 
 
-inline bool BVHNode::isLeaf() const { return primCount > 0; }
-
-inline bool BVHNode::rayIntersect(glm::vec3 rayOrigin, glm::vec3 rayDir) const
-{
-	float tEnter = -std::numeric_limits<float>::infinity();
-	float tExit = std::numeric_limits<float>::infinity();
-
-	for (int axis = 0; axis < 3; ++axis)
-	{
-		float origin = rayOrigin[axis];
-		float direction = rayDir[axis];
-
-		float boxMin = bounds.min[axis];
-		float boxMax = bounds.max[axis];
-
-		// Ray is parallel to this axis.
-		if (std::abs(direction) < 1e-8f)
-		{
-			// Parallel and outside the slab: no intersection.
-			if (origin < boxMin || origin > boxMax)
-				return false;
-
-			// Parallel and inside: this axis doesn't restrict t.
-			continue;
-		}
-
-		float t0 = (boxMin - origin) / direction;
-		float t1 = (boxMax - origin) / direction;
-
-		if (t0 > t1)
-			std::swap(t0, t1);
-
-		tEnter = std::max(tEnter, t0);
-		tExit = std::min(tExit, t1);
-
-		if (tEnter > tExit)
-			return false;
-	}
-
-	return tExit >= 0.0f;
-}
-
-
 BVH::BVH(std::vector<Sphere>& spheres) : nodes(2 * spheres.size() - 1) {
 	sortRecursive(spheres, 0, spheres.size(), 0);
 }
 
-const Sphere* BVH::searchIntersect(glm::vec3 rayOrigin, glm::vec3 Dir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
-	while (currentNode >= 0 && currentNode < nodes.size()) {
-		if (nodes[currentNode].rayIntersect(rayOrigin, Dir)) {
-			boundingBoxHits++;
-			if (nodes[currentNode].isLeaf()) {
-				const Sphere* sphere = &spheres[nodes[currentNode].firstPrimIndex];
-				int node = currentNode + 2;
-
-				while (!(node % 2)) {
-					node = node / 2;
-				}
-				currentNode = node - 1;
-
-				if (currentNode == 0) {
-					currentNode = -1;
-				}
-
-				return sphere;
-			}
-			else {
-				currentNode = (currentNode * 2) + 1;
-			}
-
-		}
-		else {
-			int node = currentNode + 2;
-
-			while (!(node % 2)) {
-				node = node / 2;
-			}
-			currentNode = node - 1;
-
-			if (currentNode == 0) {
-				currentNode = -1;
-			}
-		}
-	}
-	return nullptr;
-}
+//const Sphere* BVH::searchIntersect(glm::vec3 rayOrigin, glm::vec3 Dir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const {
+//	while (currentNode >= 0 && currentNode < nodes.size()) {
+//		if (nodes[currentNode].rayIntersect(rayOrigin, Dir)) {
+//			boundingBoxHits++;
+//			if (nodes[currentNode].isLeaf()) {
+//				const Sphere* sphere = &spheres[nodes[currentNode].firstPrimIndex];
+//				int node = currentNode + 2;
+//
+//				while (!(node % 2)) {
+//					node = node / 2;
+//				}
+//				currentNode = node - 1;
+//
+//				if (currentNode == 0) {
+//					currentNode = -1;
+//				}
+//
+//				return sphere;
+//			}
+//			else {
+//				currentNode = (currentNode * 2) + 1;
+//			}
+//
+//		}
+//		else {
+//			int node = currentNode + 2;
+//
+//			while (!(node % 2)) {
+//				node = node / 2;
+//			}
+//			currentNode = node - 1;
+//
+//			if (currentNode == 0) {
+//				currentNode = -1;
+//			}
+//		}
+//	}
+//	return nullptr;
+//}
 
 void BVH::sortRecursive(std::vector<Sphere>& spheres, int start, int end, int recurCount) {
 	if (end - start < 1)
@@ -162,17 +119,17 @@ void BVH::sortRecursive(std::vector<Sphere>& spheres, int start, int end, int re
 	if (recurCount >= nodes.size()) {
 		nodes.resize(recurCount + 1); // Grows the vector and default-initializes any gap elements
 	}
-	nodes[recurCount].bounds = bounds;
+	
+	nodes[recurCount].boundsMin = glm::vec4(bounds.min, 0.0f);
+	nodes[recurCount].boundsMax = glm::vec4(bounds.max, 0.0f);
 
 	if (end - start > 1) {
-		nodes[recurCount].primCount = 0;
-		nodes[recurCount].firstPrimIndex = 0;
+		nodes[recurCount].metadata = glm::ivec4(0, 0, 0, 0);
 		sortRecursive(spheres, start, mid, (2 * recurCount) + 1);
 		sortRecursive(spheres, mid, end, (2 * recurCount) + 2);
 	}
 	else if (end - start == 1) {
-		nodes[recurCount].primCount = 1;
-		nodes[recurCount].firstPrimIndex = start;
+		nodes[recurCount].metadata = glm::ivec4(start, 1, 0, 0);
 		return;
 	}
 	return;

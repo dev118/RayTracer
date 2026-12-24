@@ -23,15 +23,26 @@ struct AABB {
 
 
 
-struct BVHNode {
-	AABB bounds;
-	int firstPrimIndex = 0; // If leaf, index into the sphere array
-	int primCount = 0;       // If > 0, this is a leaf node
+struct alignas(16) BVHNode
+{
+	glm::vec4 boundsMin;
+	glm::vec4 boundsMax;
 
-	inline bool isLeaf() const;
+	// x = firstPrimIndex
+	// y = primCount
+	// z, w = unused
+	glm::ivec4 metadata;
 
-	inline bool rayIntersect(glm::vec3 rayOrigin, glm::vec3 invDir) const;
+	bool isLeaf() const
+	{
+		return metadata.y > 0;
+	}
 };
+
+static_assert(sizeof(BVHNode) == 48);
+static_assert(alignof(BVHNode) == 16);
+
+
 
 struct BVH {
 	std::vector<BVHNode> nodes;

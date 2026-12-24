@@ -340,6 +340,7 @@ vec3 rayDirection = normalize(
         spheres[hitSphereIndex].colorEmission.a;
 
     finalColor = sphereColor * (0.15 + 0.85 * diffuse) + sphereColor * emission;
+
     sphereValue = min(float(sphereTests) / 5.0, 1.0);
     
 }

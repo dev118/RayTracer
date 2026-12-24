@@ -6,12 +6,10 @@
 
 #include "../Renderer/Camera.h"
 #include "../Renderer/CameraController.h"
-#include "../Renderer/Renderer.h"
 
 #include "../RayTracer/Scene.h"
-#include "../RayTracer/RayTracer.h"
 
-#include "../GPU/ComputeRenderer.h"
+#include "../Renderer/Renderer.h"
 
 class Application
 {
@@ -35,9 +33,7 @@ private:
 
     // Scene and ray tracer
     Scene m_Scene;
-    RayTracer m_RayTracer;
 
     // Created after OpenGL initialization
-    std::unique_ptr<Renderer> m_Renderer;
     std::unique_ptr<ComputeRenderer> m_ComputeRenderer;
 };

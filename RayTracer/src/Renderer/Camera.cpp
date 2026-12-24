@@ -57,3 +57,18 @@ glm::vec3 Camera::GetRight() const {
 glm::vec3 Camera::GetUp() const {
 	return m_Up;
 }
+
+Camera::GPUData Camera::GetGPUData() const
+{
+	GPUData data{};
+
+	data.position = glm::vec4(m_Position, 1.0f);
+	data.forward = glm::vec4(m_Forward, 0.0f);
+	data.right = glm::vec4(m_Right, 0.0f);
+	data.up = glm::vec4(m_Up, 0.0f);
+
+	data.focalLength = m_FocalLength;
+	data.viewportHeight = m_ViewportHeight;
+
+	return data;
+}

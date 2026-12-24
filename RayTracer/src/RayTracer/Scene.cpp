@@ -28,38 +28,30 @@ std::vector<Sphere> Scene::CreateSpheres(std::size_t count){
 
     for (Sphere& sphere : spheres)
     {
-        sphere.x = distrib(gen) * 10;
-        sphere.y = distrib(gen) * 10;
-        sphere.z = distrib(gen) * 10 - 5;
+        sphere.centerRadius = glm::vec4(
+            distrib(gen) * 10,
+            distrib(gen) * 10,
+            distrib(gen) * 10 - 5,
+            udistrib(gen) / 2
+        );
 
-        sphere.radius = udistrib(gen) / 2;
-
-        sphere.Color = {
+        sphere.colorEmission = glm::vec4(
+            udistrib(gen),
             udistrib(gen),
             udistrib(gen),
             udistrib(gen)
-        };
-
-        sphere.Emission = udistrib(gen);
+        );
     }
 
-    float mult = 2;
+    float mult = 5;
 
     if (count >= 2)
     {
-        spheres[0].x = -1;
-        spheres[0].y = 0;
-        spheres[0].z = -1.0f;
-        spheres[0].radius = 0.5f;
-        spheres[0].Color = { 1, 0.5, 0 };
-        spheres[0].Emission *= mult;
+        spheres[0].centerRadius = glm::vec4(-1, 0, -1.0f, 0.5f);
+        spheres[0].colorEmission = glm::vec4(1, 0.5f, 0, spheres[0].colorEmission.a * mult);
 
-        spheres[1].x = 1;
-        spheres[1].y = 0;
-        spheres[1].z = -1.0f;
-        spheres[1].radius = 0.5f;
-        spheres[1].Color = { 0.5, 0, 1 };
-        spheres[1].Emission *= mult;
+        spheres[1].centerRadius = glm::vec4(1, 0, -1.0f, 0.5f);
+        spheres[1].colorEmission = glm::vec4(0.5f, 0, 1, spheres[1].colorEmission.a * mult);
     }
 
     return spheres;
