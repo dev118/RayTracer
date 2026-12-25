@@ -17,7 +17,7 @@ Application::Application() :
 	}
 
     m_ComputeRenderer = std::make_unique<ComputeRenderer>(
-        "src/GPU/Shaders/test.comp",
+        "Shaders/test.comp",
         WIDTH,
         HEIGHT
     );

@@ -3,13 +3,13 @@
 #include <memory>
 
 #include "Window.h"
+#include "CameraController.h"
 
 #include "../Renderer/Camera.h"
-#include "../Renderer/CameraController.h"
+#include "../Renderer/ComputeRenderer.h"
 
 #include "../RayTracer/Scene.h"
 
-#include "../Renderer/Renderer.h"
 
 class Application
 {

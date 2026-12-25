@@ -1,4 +1,4 @@
-#include "Renderer.h"
+#include "ComputeRenderer.h"
 
 #include <fstream>
 #include <sstream>

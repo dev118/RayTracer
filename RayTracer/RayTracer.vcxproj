@@ -144,35 +144,38 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\vendor\GLAD\src\gl.c" />
-    <ClCompile Include="src\Renderer\Renderer.cpp" />
+    <ClCompile Include="src\Renderer\ComputeRenderer.cpp" />
     <ClCompile Include="src\RayTracer\bvh.cpp" />
     <ClCompile Include="src\RayTracer\color.cpp" />
     <ClCompile Include="src\Core\Application.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\RayTracer\Scene.cpp" />
     <ClCompile Include="src\Renderer\Camera.cpp" />
-    <ClCompile Include="src\Renderer\CameraController.cpp" />
-    <ClCompile Include="src\Renderer\Frame.cpp" />
+    <ClCompile Include="src\Core\CameraController.cpp" />
     <ClCompile Include="src\RayTracer\sphere.cpp" />
     <ClCompile Include="src\Core\Window.cpp" />
     <ClCompile Include="src\Renderer\Shader.cpp" />
+    <ClCompile Include="Shaders\Common\scene.glsl" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\Renderer\Renderer.h" />
+    <ClInclude Include="src\Renderer\ComputeRenderer.h" />
     <ClInclude Include="src\RayTracer\bvh.h" />
     <ClInclude Include="src\RayTracer\color.h" />
     <ClInclude Include="src\Core\Application.h" />
     <ClInclude Include="src\RayTracer\ray.h" />
     <ClInclude Include="src\RayTracer\Scene.h" />
     <ClInclude Include="src\Renderer\Camera.h" />
-    <ClInclude Include="src\Renderer\CameraController.h" />
-    <ClInclude Include="src\Renderer\Frame.h" />
+    <ClInclude Include="src\Core\CameraController.h" />
     <ClInclude Include="src\RayTracer\sphere.h" />
     <ClInclude Include="src\Core\Window.h" />
     <ClInclude Include="src\Renderer\Shader.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="src\GPU\Shaders\test.comp" />
+    <None Include="Shaders\Camera\ray_generation.glsl" />
+    <None Include="Shaders\RayTracing\bvh_traversal.glsl" />
+    <None Include="Shaders\RayTracing\intersections.glsl" />
+    <None Include="Shaders\Rendering\shading.glsl" />
+    <None Include="Shaders\test.comp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

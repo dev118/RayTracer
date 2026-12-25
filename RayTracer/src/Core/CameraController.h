@@ -2,7 +2,7 @@
 
 #include <GLFW/glfw3.h>
 
-#include "Camera.h"
+#include "../Renderer/Camera.h"
 #include "../Core/Window.h"
 
 class CameraController {

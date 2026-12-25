@@ -4,18 +4,83 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <filesystem>
+#include <unordered_set>
+
+namespace
+{
+    std::string LoadShaderFile(const std::filesystem::path& path, std::unordered_set<std::string>& includeStack)
+    {
+        const auto absolutePath = std::filesystem::weakly_canonical(path);
+
+        const std::string pathString = absolutePath.string();
+
+        if (!includeStack.insert(pathString).second)
+            throw std::runtime_error(
+                "Circular shader include detected: " + pathString
+            );
+
+        std::ifstream file(absolutePath);
+
+        if (!file.is_open())
+            throw std::runtime_error(
+                "Failed to open shader file: " + pathString
+            );
+
+        std::stringstream result;
+        std::string line;
+
+        while (std::getline(file, line))
+        {
+            const size_t first = line.find_first_not_of(" \t");
+
+            if (first != std::string::npos &&
+                line.compare(first, 8, "#include") == 0)
+            {
+                const size_t quoteStart = line.find('"', first + 8);
+                const size_t quoteEnd = line.find('"', quoteStart + 1);
+
+                if (quoteStart == std::string::npos ||
+                    quoteEnd == std::string::npos)
+                {
+                    throw std::runtime_error(
+                        "Invalid shader include in: " + pathString
+                    );
+                }
+
+                const std::string includeName =
+                    line.substr(quoteStart + 1,
+                        quoteEnd - quoteStart - 1);
+
+                const auto includePath =
+                    absolutePath.parent_path() / includeName;
+
+                result << LoadShaderFile(includePath, includeStack);
+                result << '\n';
+            }
+            else
+            {
+                result << line << '\n';
+            }
+        }
+
+        includeStack.erase(pathString);
+
+        return result.str();
+    }
+}
+
 
 std::string Shader::LoadShaderSource(const std::string& path)
 {
-    std::ifstream file(path);
+    std::unordered_set<std::string> includeStack;
 
-    if (!file.is_open())
-        throw std::runtime_error("Failed to open compute shader: " + path);
+    std::string source = LoadShaderFile(path, includeStack);
 
-    std::stringstream buffer;
-    buffer << file.rdbuf();
+    std::ofstream debugFile("combined_shader.comp");
+    debugFile << source;
 
-    return buffer.str();
+    return LoadShaderFile(path, includeStack);
 }
 
 GLuint Shader::CompileComputeShader(const std::string& source)
