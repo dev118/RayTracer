@@ -11,23 +11,8 @@
 #include <string>
 #include <glm/vec4.hpp>
 #include <vector>
-
-struct GPUCamera
-{
-    glm::vec4 position;
-    glm::vec4 forward;
-    glm::vec4 right;
-    glm::vec4 up;
-
-    float focalLength;
-    float viewportHeight;
-    float padding[2];
-
-    GPUCamera() = default;
-    GPUCamera(const Camera& camera);
-};
-
-static_assert(sizeof(GPUCamera) == 80);
+#include <random>
+#include <cstdint>
 
 
 
@@ -45,8 +30,8 @@ public:
     void SetSpheres(const std::vector<Sphere>& spheres);
     void SetScene(const Scene& scene);
     void SetBVH(const BVH& bvh);
-    //void SetCamera(const GPUCamera& camera);
     void SetCamera(const Camera& camera);
+    void ResetAccumulation();
 
 private:
     Shader m_Shader;
@@ -57,8 +42,10 @@ private:
     GLuint m_BVHBuffer = 0;
     GLuint m_BVHNodeCount = 0;
     GLuint m_CameraBuffer = 0;
-    //GPUCamera m_Camera;
     Camera::GPUData m_Camera;
+    std::mt19937 m_RandomEngine{ std::random_device{}() };
+    std::uniform_int_distribution<GLuint> m_SeedDistribution;
+    GLuint m_SampleCount = 0;
 
     int m_Width = 0;
     int m_Height = 0;

@@ -5,16 +5,6 @@
 #include <stdexcept>
 #include <iostream>
 
-GPUCamera::GPUCamera(const Camera& camera)
-    : position(glm::vec4(camera.GetPosition(), 1.0f)),
-    forward(glm::vec4(camera.GetForward(), 0.0f)),
-    right(glm::vec4(camera.GetRight(), 0.0f)),
-    up(glm::vec4(camera.GetUp(), 0.0f)),
-    focalLength(5.0f),
-    viewportHeight(3.0f),
-    padding(0.0f, 0.0f)
-{
-}
 
 ComputeRenderer::ComputeRenderer(const std::string& shaderPath, int width, int height)
     :m_Shader(shaderPath), m_Width(width), m_Height(height)
@@ -45,6 +35,13 @@ void ComputeRenderer::Dispatch()
 {
     glUseProgram(m_Shader.GetProgram());
 
+    ++m_SampleCount;
+
+    GLint sampleCountLocation =
+        glGetUniformLocation(m_Shader.GetProgram(), "sampleCount");
+
+    glUniform1ui(sampleCountLocation, m_SampleCount);
+
     GLint sphereCountLocation =
         glGetUniformLocation(m_Shader.GetProgram(), "sphereCount");
 
@@ -55,14 +52,21 @@ void ComputeRenderer::Dispatch()
 
     glUniform1ui(nodeCountLocation, m_BVHNodeCount);
 
+    GLuint frameSeed = m_SeedDistribution(m_RandomEngine);
+
+    GLint seedLocation =
+        glGetUniformLocation(m_Shader.GetProgram(), "frameSeed");
+
+    glUniform1ui(seedLocation, frameSeed);
+
     glBindImageTexture(
         0,
         m_OutputTexture,
         0,
         GL_FALSE,
         0,
-        GL_WRITE_ONLY,
-        GL_RGBA8
+        GL_READ_WRITE,
+        GL_RGBA32F
     );
 
     constexpr GLuint GROUP_SIZE_X = 16;
@@ -75,7 +79,7 @@ void ComputeRenderer::Dispatch()
 
     glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
 
-    glBindImageTexture(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+    glBindImageTexture(0, 0, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F);
 }
 
 void ComputeRenderer::Present(int windowWidth, int windowHeight)
@@ -125,23 +129,9 @@ void ComputeRenderer::SetSpheres(const std::vector<Sphere>& spheres)
 
 void ComputeRenderer::SetScene(const Scene& scene)
 {
-    const std::vector<Sphere>& cpuSpheres = scene.GetSpheres();
-
-    std::vector<Sphere> gpuSpheres;
-    gpuSpheres.reserve(cpuSpheres.size());
-
-    for (const Sphere& sphere : cpuSpheres)
-    {
-        Sphere gpuSphere{};
-
-        gpuSphere.centerRadius = sphere.centerRadius;
-
-        gpuSphere.colorEmission = sphere.colorEmission;
-
-        gpuSpheres.push_back(gpuSphere);
-    }
-
-    SetSpheres(gpuSpheres);
+    const std::vector<Sphere>& Spheres = scene.GetSpheres();
+    
+    SetSpheres(Spheres);
     SetBVH(scene.GetBVH());
 }
 
@@ -170,31 +160,6 @@ void ComputeRenderer::SetBVH(const BVH& bvh)
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
-//void ComputeRenderer::SetCamera(const GPUCamera& camera)
-//{
-//    m_Camera = camera;
-//
-//    if (m_CameraBuffer == 0)
-//        glGenBuffers(1, &m_CameraBuffer);
-//
-//    glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBuffer);
-//
-//    glBufferData(
-//        GL_UNIFORM_BUFFER,
-//        sizeof(GPUCamera),
-//        &m_Camera,
-//        GL_DYNAMIC_DRAW
-//    );
-//
-//    glBindBufferBase(
-//        GL_UNIFORM_BUFFER,
-//        3,
-//        m_CameraBuffer
-//    );
-//
-//    glBindBuffer(GL_UNIFORM_BUFFER, 0);
-//}
-
 void ComputeRenderer::SetCamera(const Camera& camera)
 {
     m_Camera = camera.GetGPUData();
@@ -220,6 +185,11 @@ void ComputeRenderer::SetCamera(const Camera& camera)
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
+void ComputeRenderer::ResetAccumulation()
+{
+    m_SampleCount = 0;
+}
+
 void ComputeRenderer::CreateOutputTexture()
 {
     glGenTextures(1, &m_OutputTexture);
@@ -235,7 +205,7 @@ void ComputeRenderer::CreateOutputTexture()
     glTexStorage2D(
         GL_TEXTURE_2D,
         1,
-        GL_RGBA8,
+        GL_RGBA32F, 
         m_Width,
         m_Height
     );

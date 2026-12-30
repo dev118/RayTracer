@@ -4,6 +4,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <cstring>
 
 Application::Application() : 
 	m_Window(WIDTH, HEIGHT, "Ray Tracer"),
@@ -68,8 +69,17 @@ void Application::Run()
             &windowHeight
         );
 
-        m_ComputeRenderer->SetCamera(m_Camera);
+        Camera::GPUData currentCameraData = m_Camera.GetGPUData();
 
+        if (!m_HasPreviousCameraData || std::memcmp(&currentCameraData, &m_PreviousCameraData, sizeof(Camera::GPUData)) != 0)
+        {
+            m_ComputeRenderer->ResetAccumulation();
+
+            m_PreviousCameraData = currentCameraData;
+            m_HasPreviousCameraData = true;
+        }
+
+        m_ComputeRenderer->SetCamera(m_Camera);
         m_ComputeRenderer->Dispatch();
 
         m_ComputeRenderer->Present(windowWidth, windowHeight);

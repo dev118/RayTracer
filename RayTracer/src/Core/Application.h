@@ -23,8 +23,8 @@ public:
     void Run();
 
 private:
-    static constexpr int WIDTH = 1280;
-    static constexpr int HEIGHT = 720;
+    static constexpr int WIDTH = 1920;
+    static constexpr int HEIGHT = 1080;
 
     // Window and camera
     Window m_Window;
@@ -36,4 +36,7 @@ private:
 
     // Created after OpenGL initialization
     std::unique_ptr<ComputeRenderer> m_ComputeRenderer;
+
+    Camera::GPUData m_PreviousCameraData{};
+    bool m_HasPreviousCameraData = false;
 };
