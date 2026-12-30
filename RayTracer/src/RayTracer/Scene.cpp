@@ -41,6 +41,27 @@ std::vector<Sphere> Scene::CreateSpheres(std::size_t count){
             udistrib(gen),
             udistrib(gen)
         );
+
+        sphere.material = glm::vec4(
+            1.0f, // Roughness
+            udistrib(gen), // Metallic
+            0.0f,
+            0.0f
+        );
+
+        sphere.material = glm::vec4(
+            1.0f, // Roughness
+            1.0f, // Roughness
+            1.0f, // Roughness
+            1.0f // Roughness
+        );
+
+        //sphere.material = glm::vec4(
+        //    0.0f, // Roughness
+        //    1.0f, // Metallic
+        //    0.0f,
+        //    0.0f
+        //);
     }
 
     float mult = 5;
@@ -48,10 +69,16 @@ std::vector<Sphere> Scene::CreateSpheres(std::size_t count){
     if (count >= 2)
     {
         spheres[0].centerRadius = glm::vec4(-1, 0, -1.0f, 0.5f);
-        spheres[0].colorEmission = glm::vec4(1, 0.5f, 0, spheres[0].colorEmission.a * mult);
+        spheres[0].colorEmission = glm::vec4(1, 1, 1, 5);
 
         spheres[1].centerRadius = glm::vec4(1, 0, -1.0f, 0.5f);
-        spheres[1].colorEmission = glm::vec4(0.5f, 0, 1, spheres[1].colorEmission.a * mult);
+        spheres[1].colorEmission = glm::vec4(0.5f, 0, 1, 0);
+
+        // First sphere: relatively smooth, metallic orange
+        spheres[0].material = glm::vec4(0.2f, 1.0f, 0.0f, 0.0f);
+
+        // Second sphere: rougher, non-metallic purple
+        spheres[1].material = glm::vec4(1.0f, 0.0f, 0.0f, 0.0f);
     }
 
     return spheres;

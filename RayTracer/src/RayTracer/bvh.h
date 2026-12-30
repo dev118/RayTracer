@@ -49,7 +49,7 @@ struct BVH {
 
 	BVH(std::vector<Sphere>& spheres);
 
-	const Sphere* searchIntersect(glm::vec3 rayOrigin, glm::vec3 invDir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const;
+	/*const Sphere* searchIntersect(glm::vec3 rayOrigin, glm::vec3 invDir, const std::vector<Sphere>& spheres, int& currentNode, int& boundingBoxHits) const;*/
 
 private:
 	void sortRecursive(std::vector<Sphere>& spheres, int start, int end, int recurCount);

@@ -175,7 +175,7 @@
     <None Include="Shaders\RayTracing\bvh_traversal.glsl" />
     <None Include="Shaders\RayTracing\intersections.glsl" />
     <None Include="Shaders\Rendering\shading.glsl" />
-    <None Include="Shaders\test.comp" />
+    <None Include="Shaders\RayTracer.comp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

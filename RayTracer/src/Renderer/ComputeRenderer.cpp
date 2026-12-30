@@ -98,7 +98,7 @@ void ComputeRenderer::Present(int windowWidth, int windowHeight)
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void ComputeRenderer::SetSpheres(const std::vector<GPUSphere>& spheres)
+void ComputeRenderer::SetSpheres(const std::vector<Sphere>& spheres)
 {
     m_SphereCount = static_cast<GLuint>(spheres.size());
 
@@ -109,7 +109,7 @@ void ComputeRenderer::SetSpheres(const std::vector<GPUSphere>& spheres)
 
     glBufferData(
         GL_SHADER_STORAGE_BUFFER,
-        spheres.size() * sizeof(GPUSphere),
+        spheres.size() * sizeof(Sphere),
         spheres.data(),
         GL_DYNAMIC_DRAW
     );
@@ -127,12 +127,12 @@ void ComputeRenderer::SetScene(const Scene& scene)
 {
     const std::vector<Sphere>& cpuSpheres = scene.GetSpheres();
 
-    std::vector<GPUSphere> gpuSpheres;
+    std::vector<Sphere> gpuSpheres;
     gpuSpheres.reserve(cpuSpheres.size());
 
     for (const Sphere& sphere : cpuSpheres)
     {
-        GPUSphere gpuSphere{};
+        Sphere gpuSphere{};
 
         gpuSphere.centerRadius = sphere.centerRadius;
 
@@ -170,9 +170,34 @@ void ComputeRenderer::SetBVH(const BVH& bvh)
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
-void ComputeRenderer::SetCamera(const GPUCamera& camera)
+//void ComputeRenderer::SetCamera(const GPUCamera& camera)
+//{
+//    m_Camera = camera;
+//
+//    if (m_CameraBuffer == 0)
+//        glGenBuffers(1, &m_CameraBuffer);
+//
+//    glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBuffer);
+//
+//    glBufferData(
+//        GL_UNIFORM_BUFFER,
+//        sizeof(GPUCamera),
+//        &m_Camera,
+//        GL_DYNAMIC_DRAW
+//    );
+//
+//    glBindBufferBase(
+//        GL_UNIFORM_BUFFER,
+//        3,
+//        m_CameraBuffer
+//    );
+//
+//    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+//}
+
+void ComputeRenderer::SetCamera(const Camera& camera)
 {
-    m_Camera = camera;
+    m_Camera = camera.GetGPUData();
 
     if (m_CameraBuffer == 0)
         glGenBuffers(1, &m_CameraBuffer);
@@ -181,7 +206,7 @@ void ComputeRenderer::SetCamera(const GPUCamera& camera)
 
     glBufferData(
         GL_UNIFORM_BUFFER,
-        sizeof(GPUCamera),
+        sizeof(Camera::GPUData),
         &m_Camera,
         GL_DYNAMIC_DRAW
     );

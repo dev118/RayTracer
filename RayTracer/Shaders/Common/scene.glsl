@@ -1,8 +1,11 @@
+
 struct Sphere
 {
     vec4 centerRadius;
     vec4 colorEmission;
+    vec4 material;
 };
+
 
 layout(std430, binding = 1) readonly buffer SphereBuffer
 {

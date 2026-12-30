@@ -1,4 +1,3 @@
-
 #include "Shader.h"
 
 #include <fstream>
@@ -6,6 +5,8 @@
 #include <stdexcept>
 #include <filesystem>
 #include <unordered_set>
+
+#include <iostream>
 
 namespace
 {
@@ -122,6 +123,8 @@ GLuint Shader::CompileComputeShader(const std::string& source)
 Shader::Shader(const std::string& computeShaderPath)
 {
     std::string source = LoadShaderSource(computeShaderPath);
+
+    std::cout << source;
 
     GLuint shader = CompileComputeShader(source);
 

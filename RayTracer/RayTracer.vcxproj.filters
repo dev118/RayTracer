@@ -91,7 +91,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Shaders\test.comp" />
+    <None Include="Shaders\RayTracer.comp" />
     <None Include="Shaders\RayTracing\intersections.glsl" />
     <None Include="Shaders\RayTracing\bvh_traversal.glsl" />
     <None Include="Shaders\Camera\ray_generation.glsl" />

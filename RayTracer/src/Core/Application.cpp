@@ -17,7 +17,7 @@ Application::Application() :
 	}
 
     m_ComputeRenderer = std::make_unique<ComputeRenderer>(
-        "Shaders/test.comp",
+        "Shaders/RayTracer.comp",
         WIDTH,
         HEIGHT
     );
@@ -68,9 +68,7 @@ void Application::Run()
             &windowHeight
         );
 
-        GPUCamera camera(m_Camera);        
-
-        m_ComputeRenderer->SetCamera(camera);
+        m_ComputeRenderer->SetCamera(m_Camera);
 
         m_ComputeRenderer->Dispatch();
 

@@ -2,6 +2,8 @@
 
 #include "../RayTracer/Scene.h"
 #include "../Renderer/Camera.h"
+
+#include "../RayTracer/Sphere.h"
 #include "Shader.h"
 
 #include <glad/gl.h>
@@ -9,15 +11,6 @@
 #include <string>
 #include <glm/vec4.hpp>
 #include <vector>
-
-struct alignas(16) GPUSphere
-{
-    glm::vec4 centerRadius;
-    glm::vec4 colorEmission;
-};
-
-static_assert(sizeof(GPUSphere) == 32);
-
 
 struct GPUCamera
 {
@@ -49,10 +42,11 @@ public:
 
     void Dispatch();
     void Present(int windowWidth, int windowHeight);
-    void SetSpheres(const std::vector<GPUSphere>& spheres);
+    void SetSpheres(const std::vector<Sphere>& spheres);
     void SetScene(const Scene& scene);
     void SetBVH(const BVH& bvh);
-    void SetCamera(const GPUCamera& camera);
+    //void SetCamera(const GPUCamera& camera);
+    void SetCamera(const Camera& camera);
 
 private:
     Shader m_Shader;
@@ -63,7 +57,8 @@ private:
     GLuint m_BVHBuffer = 0;
     GLuint m_BVHNodeCount = 0;
     GLuint m_CameraBuffer = 0;
-    GPUCamera m_Camera;
+    //GPUCamera m_Camera;
+    Camera::GPUData m_Camera;
 
     int m_Width = 0;
     int m_Height = 0;
