@@ -5,20 +5,24 @@
 #include <stdexcept>
 #include <string>
 #include <cstring>
+#include <filesystem>
 
-Application::Application() : 
-	m_Window(WIDTH, HEIGHT, "Ray Tracer"),
-	m_Camera(),
-	m_CameraController(m_Window, m_Camera),
-	m_Scene(200){
+Application::Application() :
+    m_Window(WIDTH, HEIGHT, "Ray Tracer"),
+    m_Camera(),
+    m_CameraController(m_Window, m_Camera),
+    m_Scene(200) {
 
-	if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress))
-	{
-		throw std::runtime_error("Failed to initialize GLAD");
-	}
+    if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress))
+    {
+        throw std::runtime_error("Failed to initialize GLAD");
+    }
+
+    const std::filesystem::path shaderPath =
+        std::filesystem::path(RAYTRACER_ASSET_DIR) / "Shaders" / "RayTracer.comp";
 
     m_ComputeRenderer = std::make_unique<ComputeRenderer>(
-        "Shaders/RayTracer.comp",
+        shaderPath.string(),
         WIDTH,
         HEIGHT
     );

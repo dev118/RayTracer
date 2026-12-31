@@ -71,16 +71,9 @@ namespace
     }
 }
 
-
 std::string Shader::LoadShaderSource(const std::string& path)
 {
     std::unordered_set<std::string> includeStack;
-
-    std::string source = LoadShaderFile(path, includeStack);
-
-    std::ofstream debugFile("combined_shader.comp");
-    debugFile << source;
-
     return LoadShaderFile(path, includeStack);
 }
 
@@ -123,8 +116,6 @@ GLuint Shader::CompileComputeShader(const std::string& source)
 Shader::Shader(const std::string& computeShaderPath)
 {
     std::string source = LoadShaderSource(computeShaderPath);
-
-    std::cout << source;
 
     GLuint shader = CompileComputeShader(source);
 
