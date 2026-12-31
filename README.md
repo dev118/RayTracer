@@ -4,6 +4,10 @@ A GPU-accelerated ray tracer built with **C++**, **OpenGL**, and **GLSL compute 
 
 The project explores real-time ray tracing, GPU-based scene intersection, acceleration structures, and progressive rendering. It is a personal graphics-programming project and is being developed incrementally.
 
+## Screenshot
+
+![Ray Tracer running](docs/images/ray-tracer.png)
+
 ## Features
 
 - GPU ray generation and tracing using an OpenGL compute shader
