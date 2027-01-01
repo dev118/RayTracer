@@ -1,4 +1,5 @@
 # CMake build output
+/out/
 /build/
 /cmake-build-*/
 
